@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js?v=2"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>TMJ — двери и распашные ворота</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<script src="./image-slot.js?v=2"></script>
+<style>
+  html, body { margin: 0; padding: 0; background: #0C0C0D; }
+  * { box-sizing: border-box; }
+  a { color: #C1975B; text-decoration: none; }
+  a:hover { color: #E3C48F; }
+  ::selection { background: #C1975B; color: #0C0C0D; }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes lineGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  [data-reveal] { opacity: 0; transform: translateY(30px); transition: opacity 900ms cubic-bezier(.16,.84,.28,1), transform 900ms cubic-bezier(.16,.84,.28,1); }
+  [data-reveal].is-in { opacity: 1; transform: none; }
+
+  /* ---------- Адаптив ---------- */
+  html { -webkit-text-size-adjust: 100%; }
+  image-slot, img { max-width: 100%; }
+
+  /* Планшет / стек героя (2 колонки героя ломаются ниже 880px) */
+  @media (max-width: 900px) {
+    /* Сетки заданы через minmax(440px/340px, 1fr) — такая колонка не сужается
+       ниже своего минимума и вылезает за экран. На мобильном — одна колонка. */
+    .hero, .split, .contacts-grid, .modal { grid-template-columns: minmax(0, 1fr) !important; }
+    .cards { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)) !important; }
+    /* image-slot объявляет aspect-ratio:3/2, из-за чего min-content ячейки =
+       высота × 1.5 и колонка отказывается сжиматься. min-width:0 снимает это. */
+    .hero > *, .split > *, .contacts-grid > *, .cards > *, .modal > * { min-width: 0 !important; }
+
+    /* Шапка: логотип + кнопка в строке, меню — отдельной строкой */
+    .hdr { padding: 14px 20px !important; gap: 12px 16px !important; }
+    .hdr-nav { order: 3; width: 100%; margin-left: 0 !important; gap: 12px 20px !important; font-size: 13px !important; }
+    .hdr-cta { margin-left: auto; padding: 9px 15px !important; font-size: 12px !important; }
+
+    /* Герой */
+    .hero { min-height: 0 !important; }
+    .hero-text { padding: 84px 0 60px !important; max-width: none !important; }
+    .hero-inner { padding: 0 20px !important; max-width: none !important; }
+    .hero-h1 { font-size: clamp(30px, 8vw, 46px) !important; margin-bottom: 22px !important; }
+    .hero-cta { margin-bottom: 46px !important; gap: 12px !important; }
+    .hero-cta a { flex: 1 1 200px; text-align: center; padding: 15px 20px !important; }
+    .hero-stats { gap: 26px !important; }
+    .hero-stats > div > div:first-child { font-size: 25px !important; }
+    .hero-media { min-height: 56vh !important; }
+    .hero-fade { background: linear-gradient(180deg, #0C0C0D 0%, rgba(12,12,13,0.30) 24%, rgba(12,12,13,0) 58%) !important; }
+
+    .ticker-row { font-size: 13px !important; gap: 40px !important; }
+
+    /* Секции */
+    .sec { padding: 74px 20px !important; }
+    .sec-catalog { padding: 74px 20px 28px !important; }
+    .contacts-grid { padding: 74px 20px !important; gap: 44px !important; }
+    .h2 { font-size: 34px !important; }
+    .sec-head { gap: 22px !important; margin-bottom: 34px !important; }
+
+    .tabs { gap: 4px !important; margin-bottom: 30px !important; }
+    .tabs button { font-size: 15px !important; padding: 13px 16px !important; }
+
+    .cards { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important; gap: 16px !important; }
+    .card-media { height: 280px !important; }
+    .card-body { padding: 18px !important; }
+
+    .split { gap: 40px !important; }
+    .cert-media { height: 320px !important; }
+    .quad-cell { padding: 20px 18px !important; }
+    .quad-cell > div:first-child { font-size: 23px !important; }
+
+    .map-media { height: 300px !important; }
+    .msgr { flex-wrap: wrap; gap: 8px !important; }
+    .msgr a { padding: 10px 15px !important; font-size: 12.5px !important; }
+    .footer-row { padding: 22px 20px !important; font-size: 11.5px !important; gap: 10px !important; }
+
+    /* Модалка — снизу листом */
+    .ov { padding: 0 !important; align-items: flex-end !important; }
+    .modal { max-width: none !important; max-height: 94vh !important; grid-template-columns: 1fr !important; }
+    .modal-media { min-height: 240px !important; }
+    .modal-body { padding: 26px 20px 30px !important; }
+    .modal-head { margin-bottom: 18px !important; }
+    .modal-h3 { font-size: 25px !important; }
+    .modal-actions { gap: 10px !important; }
+    .modal-actions a { flex: 1 1 160px; text-align: center; }
+  }
+
+  /* Телефон */
+  @media (max-width: 480px) {
+    .hdr { padding: 12px 16px !important; }
+    .hdr-nav { gap: 10px 16px !important; font-size: 12.5px !important; }
+
+    .hero-inner { padding: 0 16px !important; }
+    .hero-text { padding: 74px 0 52px !important; }
+    .hero-cta a { flex: 1 1 100%; }
+    .hero-stats { grid-template-columns: repeat(3, 1fr) !important; gap: 12px !important; }
+    .hero-stats > div > div:first-child { font-size: 21px !important; }
+    .hero-stats > div > div:last-child { font-size: 10px !important; letter-spacing: 0.08em !important; margin-top: 6px !important; }
+    .hero-media { min-height: 52vh !important; }
+
+    .ticker-row { font-size: 11.5px !important; gap: 28px !important; letter-spacing: 0.16em !important; }
+
+    .sec { padding: 60px 16px !important; }
+    .sec-catalog { padding: 60px 16px 22px !important; }
+    .contacts-grid { padding: 60px 16px !important; }
+    .h2 { font-size: 27px !important; }
+    .footer-row { padding: 20px 16px !important; }
+
+    /* Три вкладки должны влезать в строку: на 390px они в сумме ~306px
+       при доступных ~358. Ниже 330px строка переполняется и flex-wrap
+       переносит VIP вниз — это осознанный запасной вариант. */
+    /* Четыре вкладки в строку на телефон не помещаются. Вместо переноса —
+       горизонтальная лента: строка одна, лишнее пролистывается пальцем. */
+    .tabs { gap: 2px !important; flex-wrap: nowrap !important;
+            overflow-x: auto !important; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { flex: 0 0 auto; }
+    .tabs button { font-size: 11.5px !important; padding: 11px 7px !important; letter-spacing: 0 !important; }
+    .tabs button span { font-size: 10px !important; }
+    .cards { grid-template-columns: minmax(0, 1fr) !important; }
+    .card-media { height: 300px !important; }
+
+    .split { gap: 32px !important; }
+    .cert-media { height: 270px !important; }
+    .quad-cell { padding: 17px 14px !important; }
+    .quad-cell > div:first-child { font-size: 21px !important; }
+    .quad-cell > div:last-child { font-size: 12px !important; }
+    .map-media { height: 250px !important; }
+
+    .modal-media { min-height: 200px !important; }
+    .modal-body { padding: 22px 16px 26px !important; }
+    .modal-h3 { font-size: 22px !important; }
+    .spec-row { gap: 12px !important; font-size: 13px !important; padding: 13px 2px !important; }
+    .modal-actions a { flex: 1 1 100%; }
+  }
+
+  /* Без анимаций, если система просит покой */
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-row { animation: none !important; }
+    [data-reveal] { transition: none !important; }
+  }
+</style>
+</helmet>
+
+<div style="background:#0C0C0D;color:#F1EEE8;font-family:Manrope,system-ui,sans-serif;min-height:100vh;overflow-x:hidden">
+
+  <header style="position:sticky;top:0;z-index:60;backdrop-filter:blur(14px);background:rgba(12,12,13,0.72);border-bottom:1px solid rgba(255,255,255,0.07)">
+    <div class="hdr" style="max-width:1320px;margin:0 auto;padding:18px 32px;display:flex;align-items:center;gap:18px 40px;flex-wrap:wrap">
+      <div style="display:flex;align-items:baseline;gap:10px">
+        <span style="font-family:Unbounded,sans-serif;font-weight:600;font-size:19px;letter-spacing:0.14em">TMJ</span>
+        <span style="font-size:10px;letter-spacing:0.3em;color:#7C7A75;text-transform:uppercase">двери&nbsp;и&nbsp;ворота</span>
+      </div>
+      <nav class="hdr-nav" style="display:flex;flex-wrap:wrap;gap:14px 26px;margin-left:auto;font-size:13.5px;color:#B6B2AA;letter-spacing:0.02em;white-space:nowrap">
+        <a href="#catalog" style="color:#B6B2AA">Каталог</a>
+        <a href="#vip" style="color:#B6B2AA">VIP-серия</a>
+        <a href="#garanty" style="color:#B6B2AA">Гарантия</a>
+        <a href="#contacts" style="color:#B6B2AA">Контакты</a>
+      </nav>
+      <a class="hdr-cta" href="#contacts" style="border:1px solid #C1975B;color:#E3C48F;padding:10px 20px;font-size:13px;letter-spacing:0.06em;white-space:nowrap;transition:all 400ms" style-hover="background:#C1975B;color:#0C0C0D">Замер бесплатно</a>
+    </div>
+  </header>
+
+  <section class="hero" style="position:relative;min-height:92vh;display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));align-items:stretch;border-bottom:1px solid rgba(255,255,255,0.07)">
+    <div class="hero-text" style="padding:110px 32px 90px 0;max-width:720px;margin-left:auto;width:100%;animation:riseIn 1100ms cubic-bezier(.16,.84,.28,1) both">
+      <div class="hero-inner" style="padding-left:32px;max-width:660px">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:34px">
+          <span style="width:52px;height:1px;background:#C1975B;display:block;transform-origin:left;animation:lineGrow 1200ms 300ms cubic-bezier(.16,.84,.28,1) both"></span>
+          <span style="font-size:11px;letter-spacing:0.32em;color:#8E8A82;text-transform:uppercase">Шымкент · с 2024 года</span>
+        </div>
+        <h1 class="hero-h1" style="font-family:Unbounded,sans-serif;font-weight:300;font-size:clamp(38px,4.4vw,66px);line-height:1.04;letter-spacing:-0.02em;margin:0 0 28px">Уличные двери<br />и распашные<br /><span style="color:#C1975B;font-weight:400">ворота</span> под замер</h1>
+        <p style="font-size:17px;line-height:1.65;color:#A9A59D;max-width:470px;margin:0 0 44px;text-wrap:pretty">Сталь 2–3 мм, терморазрыв, порошковая покраска и ковка ручной работы. Две линии: практичная классика и VIP-серия для частных домов.</p>
+        <div class="hero-cta" style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:64px">
+          <a href="#catalog" style="background:#C1975B;color:#0C0C0D;padding:16px 30px;font-size:14px;font-weight:600;letter-spacing:0.04em;transition:all 400ms" style-hover="background:#E3C48F;transform:translateY(-2px)">Смотреть каталог</a>
+          <a href="#contacts" style="border:1px solid rgba(255,255,255,0.18);color:#F1EEE8;padding:16px 30px;font-size:14px;letter-spacing:0.04em;transition:all 400ms" style-hover="border-color:#C1975B;color:#E3C48F">Рассчитать стоимость</a>
+        </div>
+        <div class="hero-stats" style="display:grid;grid-template-columns:repeat(3,auto);gap:44px;justify-content:start">
+          <div>
+            <div style="font-family:Unbounded,sans-serif;font-size:32px;font-weight:300;color:#F1EEE8">1 400+</div>
+            <div style="font-size:12px;letter-spacing:0.14em;color:#7C7A75;text-transform:uppercase;margin-top:8px">объектов</div>
+          </div>
+          <div>
+            <div style="font-family:Unbounded,sans-serif;font-size:32px;font-weight:300;color:#F1EEE8">5 лет</div>
+            <div style="font-size:12px;letter-spacing:0.14em;color:#7C7A75;text-transform:uppercase;margin-top:8px">гарантии</div>
+          </div>
+          <div>
+            <div style="font-family:Unbounded,sans-serif;font-size:32px;font-weight:300;color:#F1EEE8">14 дней</div>
+            <div style="font-size:12px;letter-spacing:0.14em;color:#7C7A75;text-transform:uppercase;margin-top:8px">до монтажа</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-media" style="position:relative;min-height:92vh;animation:fadeIn 1400ms 200ms both">
+      <image-slot id="hero-door" src="images/hero-buhoro.webp" shape="rect" fit="contain" placeholder="Фото уличной двери / ворот — вертикальное, крупно"></image-slot>
+      <div class="hero-fade" style="position:absolute;inset:0;background:linear-gradient(90deg,#0C0C0D 0%,rgba(12,12,13,0.35) 30%,rgba(12,12,13,0) 65%);pointer-events:none"></div>
+    </div>
+  </section>
+
+  <div style="overflow:hidden;border-bottom:1px solid rgba(255,255,255,0.07);padding:22px 0;background:#0A0A0B">
+    <div class="ticker-row" style="display:flex;width:max-content;animation:marquee 38s linear infinite;gap:56px;font-family:Unbounded,sans-serif;font-weight:300;font-size:15px;letter-spacing:0.22em;color:#3E3C38;text-transform:uppercase">
+      <span>терморазрыв</span><span style="color:#C1975B">·</span><span>ковка ручной работы</span><span style="color:#C1975B">·</span><span>сталь 3 мм</span><span style="color:#C1975B">·</span><span>замер бесплатно</span><span style="color:#C1975B">·</span><span>монтаж под ключ</span><span style="color:#C1975B">·</span>
+      <span>терморазрыв</span><span style="color:#C1975B">·</span><span>ковка ручной работы</span><span style="color:#C1975B">·</span><span>сталь 3 мм</span><span style="color:#C1975B">·</span><span>замер бесплатно</span><span style="color:#C1975B">·</span><span>монтаж под ключ</span><span style="color:#C1975B">·</span>
+    </div>
+  </div>
+
+  <section class="sec sec-catalog" id="catalog" style="max-width:1320px;margin:0 auto;padding:110px 32px 40px">
+    <div class="sec-head" data-reveal="1" style="display:flex;align-items:flex-end;justify-content:space-between;gap:40px;flex-wrap:wrap;margin-bottom:52px">
+      <div>
+        <div style="font-size:11px;letter-spacing:0.32em;color:#8E8A82;text-transform:uppercase;margin-bottom:18px">Каталог · {{ nAll }} моделей</div>
+        <h2 class="h2" style="font-family:Unbounded,sans-serif;font-weight:300;font-size:44px;line-height:1.1;margin:0;letter-spacing:-0.015em">Выберите модель<br />под свой проём</h2>
+      </div>
+      <p style="font-size:15px;line-height:1.6;color:#8E8A82;max-width:340px;margin:0">Нажмите на любую дверь — откроется карточка с размерами, отделкой и комплектацией.</p>
+    </div>
+
+    <div class="tabs" data-reveal="1" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:44px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:0">
+      <button onClick="{{ selectEconom }}" style="{{ tabEconomStyle }}">Эконом <span style="opacity:0.5;font-size:12px">{{ nEcon }}</span></button>
+      <button onClick="{{ selectStandard }}" style="{{ tabStandardStyle }}">Стандарт <span style="opacity:0.5;font-size:12px">{{ nStd }}</span></button>
+      <button onClick="{{ selectVip }}" style="{{ tabVipStyle }}">VIP-серия <span style="opacity:0.5;font-size:12px">{{ nVip }}</span></button>
+      <button onClick="{{ selectKalitka }}" style="{{ tabKalitkaStyle }}">Калитки <span style="opacity:0.5;font-size:12px">{{ nKal }}</span></button>
+    </div>
+
+    <div class="cards" id="vip" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:28px">
+      <sc-for list="{{ doors }}" as="door" hint-placeholder-count="8">
+        <div onClick="{{ door.open }}" data-reveal="1" style="cursor:pointer;background:#131315;border:1px solid rgba(255,255,255,0.07);transition:all 500ms cubic-bezier(.16,.84,.28,1)" style-hover="transform:translateY(-6px);border-color:rgba(193,151,91,0.55)">
+          <div class="card-media" style="position:relative;height:340px;overflow:hidden;background:#0F0F11">
+            <image-slot id="{{ door.slot }}" src="{{ door.photo }}" shape="rect" placeholder="{{ door.placeholder }}"></image-slot>
+            <div style="position:absolute;top:14px;left:14px;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;padding:6px 10px;pointer-events:none;background:{{ door.badgeBg }};color:{{ door.badgeColor }}">{{ door.badge }}</div>
+          </div>
+          <div class="card-body" style="padding:22px 22px 24px">
+            <div style="font-family:Unbounded,sans-serif;font-weight:400;font-size:17px;margin-bottom:8px">{{ door.name }}</div>
+            <div style="font-size:13px;color:#7C7A75;line-height:1.5;margin-bottom:18px">{{ door.short }}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(255,255,255,0.07);padding-top:16px">
+              <span style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#6E6C68">Подробнее →</span>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="border:1px solid rgba(255,255,255,0.08);padding:64px 32px;text-align:center">
+        <div style="font-family:Unbounded,sans-serif;font-weight:300;font-size:24px;margin-bottom:14px">Линия готовится</div>
+        <p style="font-size:15px;line-height:1.6;color:#8E8A82;max-width:420px;margin:0 auto 28px">Модели этой линии скоро появятся здесь. Позвоните — подберём вариант под ваш бюджет и размер проёма.</p>
+        <a href="#contacts" style="display:inline-block;background:#C1975B;color:#0C0C0D;padding:14px 28px;font-size:14px;font-weight:600;letter-spacing:0.04em;transition:all 350ms" style-hover="background:#E3C48F">Подобрать по бюджету</a>
+      </div>
+    </sc-if>
+  </section>
+
+  <section class="sec" id="garanty" style="max-width:1320px;margin:0 auto;padding:110px 32px">
+    <div class="split" data-reveal="1" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:64px;align-items:center">
+      <div class="cert-media" style="position:relative;height:460px">
+        <image-slot id="cert-photo" src="images/cex.webp" shape="rect" placeholder="Фото цеха, сварки или сертификата"></image-slot>
+      </div>
+      <div>
+        <div style="font-size:11px;letter-spacing:0.32em;color:#8E8A82;text-transform:uppercase;margin-bottom:18px">Гарантия и сертификаты</div>
+        <h2 class="h2" style="font-family:Unbounded,sans-serif;font-weight:300;font-size:40px;line-height:1.12;margin:0 0 24px;letter-spacing:-0.015em">Свой цех, свои сварщики,<br />своя ответственность</h2>
+        <p style="font-size:16px;line-height:1.7;color:#A9A59D;margin:0 0 40px;max-width:520px;text-wrap:pretty">Каждая дверь производится на собственном участке в Шымкенте и проходит проверку геометрии, замков и покрытия перед отправкой.</p>
+        <div class="quad" style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,0.08)">
+          <div class="quad-cell" style="background:#0C0C0D;padding:26px 24px">
+            <div style="font-family:Unbounded,sans-serif;font-size:26px;font-weight:300;color:#C1975B">5 лет</div>
+            <div style="font-size:13px;color:#8E8A82;margin-top:10px;line-height:1.5">гарантия на конструкцию и сварные швы</div>
+          </div>
+          <div class="quad-cell" style="background:#0C0C0D;padding:26px 24px">
+            <div style="font-family:Unbounded,sans-serif;font-size:26px;font-weight:300;color:#C1975B">ГОСТ</div>
+            <div style="font-size:13px;color:#8E8A82;margin-top:10px;line-height:1.5">сертификаты на сталь, замки и покрытие</div>
+          </div>
+          <div class="quad-cell" style="background:#0C0C0D;padding:26px 24px">
+            <div style="font-family:Unbounded,sans-serif;font-size:26px;font-weight:300;color:#C1975B">5 лет</div>
+            <div style="font-size:13px;color:#8E8A82;margin-top:10px;line-height:1.5">сервис фурнитуры и регулировка бесплатно</div>
+          </div>
+          <div class="quad-cell" style="background:#0C0C0D;padding:26px 24px">
+            <div style="font-family:Unbounded,sans-serif;font-size:26px;font-weight:300;color:#C1975B">−40°C</div>
+            <div style="font-size:13px;color:#8E8A82;margin-top:10px;line-height:1.5">испытание терморазрыва на морозе</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacts" style="border-top:1px solid rgba(255,255,255,0.07);background:#0A0A0B">
+    <div class="contacts-grid" style="max-width:1320px;margin:0 auto;padding:100px 32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:64px;align-items:start">
+      <div data-reveal="1">
+        <div style="font-size:11px;letter-spacing:0.32em;color:#8E8A82;text-transform:uppercase;margin-bottom:18px">Контакты</div>
+        <h2 class="h2" style="font-family:Unbounded,sans-serif;font-weight:300;font-size:40px;line-height:1.12;margin:0 0 36px;letter-spacing:-0.015em">Приезжайте в цех<br />или вызовите замерщика</h2>
+        <div style="display:grid;gap:26px;max-width:440px">
+          <div style="border-top:1px solid rgba(255,255,255,0.09);padding-top:18px">
+            <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#6E6C68;margin-bottom:8px">Телефон</div>
+            <a href="tel:+77757084444" style="font-family:Unbounded,sans-serif;font-size:22px;font-weight:300;color:#F1EEE8;transition:color 350ms" style-hover="color:#E3C48F">+7 775 708 4444</a>
+          </div>
+          <div style="border-top:1px solid rgba(255,255,255,0.09);padding-top:18px">
+            <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#6E6C68;margin-bottom:8px">Адрес цеха</div>
+            <div style="font-size:16px;line-height:1.6;color:#D7D3CB">ежедневно 09:00 — 19:00</div>
+            <a href="https://2gis.kz/search/42.271168%2C69.829549" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;font-size:14px;letter-spacing:0.02em;color:#C1975B;border-bottom:1px solid rgba(193,151,91,0.4);padding-bottom:2px;transition:all 350ms" style-hover="color:#E3C48F;border-color:#E3C48F">Открыть точку цеха в 2ГИС →</a>
+          </div>
+          <div style="border-top:1px solid rgba(255,255,255,0.09);padding-top:18px">
+            <div style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#6E6C68;margin-bottom:10px">Мессенджеры</div>
+            <div class="msgr" style="display:flex;gap:12px">
+              <a href="https://wa.me/77757084444" target="_blank" rel="noopener" style="border:1px solid rgba(255,255,255,0.16);padding:11px 18px;font-size:13px;color:#F1EEE8;transition:all 350ms" style-hover="border-color:#C1975B;color:#E3C48F">WhatsApp</a>
+              <a href="#contacts" style="border:1px solid rgba(255,255,255,0.16);padding:11px 18px;font-size:13px;color:#F1EEE8;transition:all 350ms" style-hover="border-color:#C1975B;color:#E3C48F">Telegram</a>
+              <a href="#contacts" style="border:1px solid rgba(255,255,255,0.16);padding:11px 18px;font-size:13px;color:#F1EEE8;transition:all 350ms" style-hover="border-color:#C1975B;color:#E3C48F">Instagram</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a class="map-media" data-reveal="1" href="https://2gis.kz/search/42.271168%2C69.829549" target="_blank" rel="noopener" style="display:block;position:relative;height:480px;border:1px solid rgba(255,255,255,0.08);transition:border-color 350ms" style-hover="border-color:rgba(193,151,91,0.55)">
+        <image-slot id="map-shot" src="images/map.webp" shape="rect" placeholder="Скриншот карты / 2GIS с точкой цеха"></image-slot>
+        <span style="position:absolute;right:10px;bottom:8px;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#6E6C68;background:rgba(12,12,13,0.6);padding:4px 8px;pointer-events:none">© 2ГИС</span>
+      </a>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,0.07)">
+      <div class="footer-row" style="max-width:1320px;margin:0 auto;padding:26px 32px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:12.5px;color:#5F5D59">
+        <span>© 2026 TMJ · двери и распашные ворота</span>
+        <span>Стоимость рассчитываем после бесплатного замера</span>
+      </div>
+    </div>
+  </section>
+
+  <sc-if value="{{ active }}" hint-placeholder-val="{{ false }}">
+    <div class="ov" onClick="{{ close }}" style="position:fixed;inset:0;z-index:200;background:rgba(6,6,7,0.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:40px;animation:fadeIn 260ms both">
+      <div class="modal" onClick="{{ stop }}" style="width:100%;max-width:1040px;max-height:88vh;overflow:auto;background:#131315;border:1px solid rgba(255,255,255,0.1);display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));animation:modalIn 420ms cubic-bezier(.16,.84,.28,1) both">
+        <div class="modal-media" style="position:relative;min-height:520px;background:#0F0F11">
+          <image-slot id="{{ active.slot }}" src="{{ active.photo }}" shape="rect" placeholder="{{ active.placeholder }}"></image-slot>
+        </div>
+        <div class="modal-body" style="padding:44px 44px 40px">
+          <div class="modal-head" style="display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:22px">
+            <div>
+              <div style="font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:#8E8A82;margin-bottom:14px">{{ active.badge }}</div>
+              <h3 class="modal-h3" style="font-family:Unbounded,sans-serif;font-weight:300;font-size:32px;line-height:1.15;margin:0;letter-spacing:-0.01em">{{ active.name }}</h3>
+            </div>
+            <button onClick="{{ close }}" style="background:none;border:1px solid rgba(255,255,255,0.16);color:#D7D3CB;width:38px;height:38px;font-size:16px;cursor:pointer;flex:none;transition:all 350ms;font-family:Manrope,sans-serif" style-hover="border-color:#C1975B;color:#E3C48F">✕</button>
+          </div>
+          <p style="font-size:15.5px;line-height:1.75;color:#B6B2AA;margin:0 0 32px;text-wrap:pretty">{{ active.description }}</p>
+          <div style="display:grid;gap:1px;background:rgba(255,255,255,0.08);margin-bottom:34px">
+            <sc-for list="{{ active.specs }}" as="spec" hint-placeholder-count="4">
+              <div class="spec-row" style="background:#131315;display:flex;justify-content:space-between;gap:20px;padding:14px 2px;font-size:14px">
+                <span style="color:#7C7A75">{{ spec.k }}</span>
+                <span style="color:#EDEAE3;text-align:right">{{ spec.v }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div class="modal-actions" style="display:flex;gap:14px;flex-wrap:wrap">
+            <a href="#contacts" onClick="{{ close }}" style="background:#C1975B;color:#0C0C0D;padding:15px 28px;font-size:14px;font-weight:600;letter-spacing:0.04em;transition:all 350ms" style-hover="background:#E3C48F">Заказать замер</a>
+            <a href="#contacts" onClick="{{ close }}" style="border:1px solid rgba(255,255,255,0.18);color:#F1EEE8;padding:15px 28px;font-size:14px;transition:all 350ms" style-hover="border-color:#C1975B;color:#E3C48F">Задать вопрос</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultCategory&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Эконом&quot;,&quot;Обычные&quot;,&quot;VIP&quot;],&quot;default&quot;:&quot;Обычные&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Каталог&quot;}}">
+const KALITKA = [
+  { name: "ТЫНЫС", short: "Вертикальный рифт, светлая рамка", photo: "images/eco-n03.webp", description: "Гладкая створка с вертикальным рифтом и узкой вставкой по центру. Спокойная геометрия без декора.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "вертикальный рифт"], ["Размер", "по вашему проёму"]] },
+  { name: "КОРГАН", short: "Прямые филёнки без декора", photo: "images/eco-n05.webp", description: "Простые прямоугольные филёнки в два ряда, ровная обвязка. Практичный вариант для двора.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "прямые филёнки"], ["Размер", "по вашему проёму"]] }
+];
+
+const ECONOM = [
+  { name: "ТЕМИР", short: "Горизонтальные планки, круг в центре", photo: "images/vipd-04.webp", description: "Строгие горизонтальные планки, круглый элемент в центре створок и рифлёная фрамуга над проёмом.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "планки, круг"], ["Размер", "по вашему проёму"]] },
+  { name: "КРИСТАЛЛ", short: "Геометрия и стекло", photo: "images/vipd-12.webp", description: "Графитовое полотно с гранёными филёнками и вертикальными стеклянными вставками с геометрическим рисунком.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "геометрия, стекло"], ["Размер", "по вашему проёму"]] },
+  { name: "ЗЕРЕ", short: "Золотой медальон, остекление", photo: "images/vipd-14.webp", description: "Остеклённые створки с золотым кольцом-медальоном в центре и тонкими золотыми линиями по полотну.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "золотой медальон"], ["Размер", "по вашему проёму"]] },
+  { name: "ОВАЛ", short: "Овальные накладки, глянец", photo: "images/vipd-16.webp", description: "Ряды овальных накладок по глянцевым филёнкам, углы забраны фигурными вставками.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "овальные накладки"], ["Размер", "по вашему проёму"]] },
+  { name: "АЙНА", short: "Хромированный круг, ажур сверху", photo: "images/vipd-17.webp", description: "Полированный круг в центре створок, ручки-скобы и ажурная фрамуга с плотным узором.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "хром, ажур"], ["Размер", "по вашему проёму"]] },
+  { name: "ИЗГИБ", short: "Изогнутый хром по стеклу", photo: "images/vipd-19.webp", description: "Изогнутые хромированные линии по остеклённым створкам, гранёные филёнки сверху и снизу.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "хром по стеклу"], ["Размер", "по вашему проёму"]] },
+  { name: "САЙРАМ", short: "Круглый медальон, ажурная фрамуга", photo: "images/std-01.webp", description: "Двустворчатая дверь с круглым медальоном по центру и ажурной фрамугой с растительным узором. Боковые панели набраны горизонтальными планками.", specs: [["Тип", "Входная дверь"], ["Стиль", "классика"], ["Отделка", "накладной медальон"], ["Размер", "по вашему проёму"]] },
+  { name: "АРАЙ", short: "Синие акценты, рельефное полотно", photo: "images/std-02.webp", description: "Тот же силуэт, что у САЙРАМ, но с синими вставками в медальоне и нижних филёнках. Полотно с мелкой рельефной фактурой.", specs: [["Тип", "Входная дверь"], ["Стиль", "классика"], ["Отделка", "цветные вставки"], ["Размер", "по вашему проёму"]] },
+  { name: "ЗАРИНА", short: "Золотой круг и вертикальные полосы", photo: "images/std-03.webp", description: "Графитовое полотно с широкими золотыми полосами по краям створок и золотым кругом в центре. Фрамуга забрана звёздчатой решёткой.", specs: [["Тип", "Входная дверь"], ["Стиль", "классика с золочением"], ["Отделка", "золочёные полосы"], ["Размер", "по вашему проёму"]] },
+  { name: "ОРДА", short: "Медальон и стеклянные боковины", photo: "images/std-04.webp", description: "Чёрная дверь с круглым медальоном, ажурной фрамугой и остеклёнными боковинами, через которые во двор попадает свет.", specs: [["Тип", "Входная дверь"], ["Стиль", "классика"], ["Отделка", "остеклённые боковины"], ["Размер", "по вашему проёму"]] },
+  { name: "АРЫС", short: "Гладкие филёнки без декора", photo: "images/std-05.webp", description: "Спокойное решение без орнамента: крупные филёнки, вертикальный рифт по центру створок и накладки по верху и низу.", specs: [["Тип", "Входная дверь"], ["Стиль", "минимализм"], ["Отделка", "рифлёные филёнки"], ["Размер", "по вашему проёму"]] },
+  { name: "ТОЛКУН", short: "Изогнутые хромированные накладки", photo: "images/std-06.webp", description: "Изогнутые хромированные полосы идут через все створки, между ними — гранёные заклёпки. Сверху широкая кованая фрамуга.", specs: [["Тип", "Входная дверь"], ["Стиль", "модерн"], ["Отделка", "хром, заклёпки"], ["Размер", "по вашему проёму"]] },
+  { name: "ГРАНИТ", short: "Геометрия из рифлёных треугольников", photo: "images/std-07.webp", description: "Полотно набрано рифлёными треугольниками, которые сходятся к центру. Игра света на гранях меняется в течение дня.", specs: [["Тип", "Входная дверь"], ["Стиль", "модерн"], ["Отделка", "рифлёный рельеф"], ["Размер", "по вашему проёму"]] },
+  { name: "КАЗЫГУРТ", short: "Вертикальный рифт, жалюзийная фрамуга", photo: "images/std-08.webp", description: "Вертикальный рифт по всей высоте створок и жалюзийная фрамуга над проёмом. Сдержанно и без мелких деталей.", specs: [["Тип", "Входная дверь"], ["Стиль", "минимализм"], ["Отделка", "вертикальный рифт"], ["Размер", "по вашему проёму"]] },
+  { name: "КУРЕН", short: "Тёплый орех и золотой меандр", photo: "images/std-16.webp", description: "Тёплый ореховый тон филёнок, чёрная обвязка и золотой меандр по краю створок.", specs: [["Тип", "Входная дверь"], ["Стиль", "классика"], ["Отделка", "орех, золотой меандр"], ["Размер", "по вашему проёму"]] },
+  { name: "ЖАЙЛЫ", short: "Гладкие филёнки, простая рамка", photo: "images/eco-n01.webp", description: "Базовое решение: крупные гладкие филёнки, ровная обвязка и накладная планка по верху. Ничего лишнего.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "гладкие филёнки"], ["Размер", "по вашему проёму"]] },
+  { name: "НАКЫШ", short: "Овальные вставки с завитком", photo: "images/eco-n02.webp", description: "Тёплое коричневое полотно с овальными вставками и накладным завитком в центре каждой створки.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "накладной узор"], ["Размер", "по вашему проёму"]] },
+  { name: "АЙБАР", short: "Круг в центре, накладки по краям", photo: "images/eco-n04.webp", description: "Круглый элемент по центру створок, гладкие филёнки и накладные планки по периметру.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "круглый центр"], ["Размер", "по вашему проёму"]] },
+  { name: "ШЕНБЕР", short: "Кольцо в центре, решётчатый верх", photo: "images/eco-n06.webp", description: "Кольцо по центру створок, ажурная фрамуга над проёмом и рельефные накладки по бокам.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "кольцо, ажур"], ["Размер", "по вашему проёму"]] },
+  { name: "КУМБЕЗ", short: "Медные филёнки в тёмной обвязке", photo: "images/eco-n07.webp", description: "Медно-коричневые филёнки в тёмной обвязке, ряды одинаковых полей по всей высоте.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "медные филёнки"], ["Размер", "по вашему проёму"]] },
+  { name: "ТОРША", short: "Сетчатые овалы, бронза", photo: "images/eco-n08.webp", description: "Бронзовое полотно с овальными вставками, забранными мелкой сеткой, и резным фризом сверху.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "сетчатые вставки"], ["Размер", "по вашему проёму"]] },
+  { name: "ОРНЕК", short: "Мелкая геометрия по филёнкам", photo: "images/eco-n09.webp", description: "Мелкий геометрический рисунок по филёнкам и узкая рифлёная фрамуга. Сдержанно и аккуратно.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "геометрия"], ["Размер", "по вашему проёму"]] },
+  { name: "ТЕКСТУРА", short: "Филёнки под дерево", photo: "images/std-15.webp", description: "Стальное полотно с филёнками, окрашенными под текстуру дерева, и греческим меандром по обвязке.", specs: [["Тип", "Входная дверь"], ["Стиль", "классика"], ["Отделка", "покраска под дерево"], ["Размер", "по вашему проёму"]] },
+  { name: "РЕЛЬЕФ", short: "Овальные накладки, матовый чёрный", photo: "images/std-17.webp", description: "Матовое чёрное полотно с рядами овальных накладок. Без блеска и позолоты — только рельеф и тень.", specs: [["Тип", "Входная дверь"], ["Стиль", "классика"], ["Отделка", "овальные накладки"], ["Размер", "по вашему проёму"]] },
+  { name: "МОДЕРН", short: "Геометрия и вставки стекла", photo: "images/std-20.webp", description: "Графитовое полотно с геометрическими стеклянными вставками и ступенчатым рельефом вокруг них.", specs: [["Тип", "Входная дверь"], ["Стиль", "модерн"], ["Отделка", "геометрия, стекло"], ["Размер", "по вашему проёму"]] },
+  { name: "СЕРПИН", short: "Изогнутый хром по стеклу", photo: "images/std-22.webp", description: "Изогнутые хромированные линии проходят по остеклённым створкам, дробя отражение. Верх забран филёнками.", specs: [["Тип", "Входная дверь"], ["Стиль", "модерн"], ["Отделка", "хром по стеклу"], ["Размер", "по вашему проёму"]] },
+  { name: "АЙ", short: "Разрезной медальон, звёздная фрамуга", photo: "images/std-23.webp", description: "Круглый медальон разрезан по оси створок и складывается при закрытии. Фрамуга — звёздчатая решётка.", specs: [["Тип", "Входная дверь"], ["Стиль", "восточный модерн"], ["Отделка", "разрезной медальон"], ["Размер", "по вашему проёму"]] },
+  { name: "БАЙТЕРЕК", short: "Медальон и ступенчатая обвязка", photo: "images/std-24.webp", description: "Круглый медальон в центре, ступенчатая обвязка по краям и узкая калитка справа в едином стиле.", specs: [["Тип", "Входная дверь"], ["Стиль", "классика"], ["Отделка", "ступенчатая обвязка"], ["Размер", "по вашему проёму"]] }
+];
+
+const STANDARD = [
+{ name: "ЖИБЕК ЖОЛЫ", short: "Перфорация по узору, золотые ручки", photo: "images/std-09.webp", description: "Боковые панели забраны перфорацией с восточным узором, створки — горизонтальными планками. Ручки в золоте на всю высоту.", specs: [["Тип", "Входная дверь"], ["Стиль", "восточный модерн"], ["Отделка", "перфорация, золото"], ["Размер", "по вашему проёму"]] },
+  { name: "ЛАБИРИНТ", short: "Концентрический рельеф, ручки под дерево", photo: "images/std-10.webp", description: "Рельеф уходит вглубь концентрическими прямоугольниками — рисунок читается как лабиринт. Ручки-вставки под дерево.", specs: [["Тип", "Входная дверь"], ["Стиль", "модерн"], ["Отделка", "глубокий рельеф"], ["Размер", "по вашему проёму"]] },
+  { name: "МЕРУЕРТ", short: "Арочные филёнки и отдельная калитка", photo: "images/std-11.webp", description: "Арочные филёнки с мелким орнаментом внутри и отдельная калитка рядом с основным проёмом, в общем стиле.", specs: [["Тип", "Входная дверь"], ["Стиль", "классика"], ["Отделка", "орнамент в арках"], ["Размер", "по вашему проёму"]] },
+  { name: "ЖУЛДЫЗ", short: "Звёздчатая решётка, гладкие филёнки", photo: "images/std-25.webp", description: "Гладкие крупные филёнки и звёздчатая решётка во всю ширину фрамуги. Тёмно-зелёный тон вместо привычного чёрного.", specs: [["Тип", "Входная дверь"], ["Стиль", "классика"], ["Отделка", "звёздчатая решётка"], ["Размер", "по вашему проёму"]] },
+  { name: "РАМА", short: "Золотая обвязка по графиту", photo: "images/vipd-24.webp", description: "Крупные графитовые панели, разбитые полированной золотой обвязкой в широкую клетку.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "золотая обвязка"], ["Размер", "по вашему проёму"]] },
+  { name: "АРНА", short: "Рифлёные створки со стеклом", photo: "images/std-12.webp", description: "Простое решение для входа во двор: рифлёные створки, остеклённый верх и узкие боковины.", specs: [["Тип", "Входная дверь"], ["Стиль", "минимализм"], ["Отделка", "рифт, стекло"], ["Размер", "по вашему проёму"]] },
+  { name: "ОБСИДИАН", short: "Глянец, горизонтальные планки", photo: "images/std-14.webp", description: "Полотно в глубоком глянце с горизонтальными планками и вставками стекла. Отражения делают дверь визуально легче.", specs: [["Тип", "Входная дверь"], ["Стиль", "модерн"], ["Отделка", "глянцевая эмаль"], ["Размер", "по вашему проёму"]] },
+  { name: "АЙДЫН", short: "Круг в центре, ажурные боковины", photo: "images/std-n10.webp", description: "Круглый элемент между створками, ажурные боковые панели и остеклённый верх.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "круг, ажур"], ["Размер", "по вашему проёму"]] },
+  { name: "ЛАМЕЛЬ", short: "Частые вертикальные ламели", photo: "images/std-n11.webp", description: "Частые вертикальные ламели по всей ширине, длинные ручки-скобы и просветы между рёбрами.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "ламели"], ["Размер", "по вашему проёму"]] },
+  { name: "РЕЙКА", short: "Рейки и рифлёная фрамуга", photo: "images/std-n12.webp", description: "Вертикальные рейки по створкам и широкая рифлёная фрамуга над проёмом.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "рейки"], ["Размер", "по вашему проёму"]] },
+  { name: "ВИТРАЖ", short: "Стеклянные вставки, тонкий профиль", photo: "images/std-n13.webp", description: "Тонкий профиль, вертикальные стеклянные вставки и решётчатый верх — двор остаётся светлым.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "стекло, профиль"], ["Размер", "по вашему проёму"]] },
+  { name: "ПАНОРАМА", short: "Широкое остекление", photo: "images/std-n14.webp", description: "Крупные остеклённые поля в лаконичной обвязке. Максимум света при закрытых створках.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "остекление"], ["Размер", "по вашему проёму"]] },
+  { name: "ЛАЙНЕР", short: "Гладкие створки, длинные ручки", photo: "images/std-n16.webp", description: "Ровное полотно без декора, вертикальные ручки во всю высоту и узкие остеклённые боковины.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "гладкое полотно"], ["Размер", "по вашему проёму"]] },
+  { name: "КАСКАД", short: "Ступенчатый рельеф", photo: "images/std-n17.webp", description: "Рельеф собирается ступенями от края к центру, боковины забраны узкими вставками.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "ступенчатый рельеф"], ["Размер", "по вашему проёму"]] },
+  { name: "АРКАДА", short: "Арка с резьбой, колонны", photo: "images/std-n19.webp", description: "Арочный проём с резным навершием, колонны по краям и филёнки с орнаментом.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "арка, резьба"], ["Размер", "по вашему проёму"]] },
+  { name: "КОНТУР", short: "Строгая рамка, гладкое поле", photo: "images/std-n20.webp", description: "Гладкое полотно, обведённое строгой рамкой, и узкая фрамуга над проёмом.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "строгая рамка"], ["Размер", "по вашему проёму"]] },
+  { name: "ЛУНА", short: "Полукруг в центре, планки", photo: "images/std-n21.webp", description: "Разрезанный полукруг между створками и горизонтальные планки по полотну.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "полукруг"], ["Размер", "по вашему проёму"]] },
+  { name: "КОЛОННА", short: "Рифлёные пилястры, длинные ручки", photo: "images/std-n23.webp", description: "Рифлёные пилястры по краям, гладкие створки и ручки-скобы во всю высоту.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "пилястры"], ["Размер", "по вашему проёму"]] },
+  { name: "ЖАЛЮЗИ", short: "Горизонтальные ламели, стекло", photo: "images/std-n26.webp", description: "Горизонтальные ламели с просветами, остеклённая верхняя часть и лаконичная рамка.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "горизонтальные ламели"], ["Размер", "по вашему проёму"]] },
+  { name: "АРКА ЛАЙТ", short: "Мягкие арки, ажурный фриз", photo: "images/std-n28.webp", description: "Мягкие арочные филёнки и ажурный фриз по верху проёма. Классика без золочения.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "арочные филёнки"], ["Размер", "по вашему проёму"]] },
+  { name: "ГЛЯНЕЦ", short: "Зеркальное полотно, тонкие линии", photo: "images/std-n30.webp", description: "Полотно в глянце с тонкими вертикальными линиями и длинными ручками.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "глянец"], ["Размер", "по вашему проёму"]] },
+  { name: "ПОЛОСА", short: "Широкие вертикальные полосы", photo: "images/std-n31.webp", description: "Широкие вертикальные полосы разной ширины, между ними — остеклённые просветы.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "полосы"], ["Размер", "по вашему проёму"]] },
+  { name: "РЕШЕТКА", short: "Решётчатый верх, гладкий низ", photo: "images/std-n32.webp", description: "Решётчатая фрамуга во всю ширину и гладкие створки с вертикальными ручками.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "решётка"], ["Размер", "по вашему проёму"]] },
+  { name: "СОТЫ", short: "Сотовый узор по филёнкам", photo: "images/std-n33.webp", description: "Сотовый узор заполняет филёнки, обвязка остаётся гладкой. Рисунок читается вблизи.", specs: [["Тип", "Входная группа"], ["Стиль", "восточный модерн"], ["Отделка", "сотовый узор"], ["Размер", "по вашему проёму"]] },
+  { name: "РЕГУЛЯР", short: "Ровные поля, накладные планки", photo: "images/std-n34.webp", description: "Ровные прямоугольные поля и накладные планки, задающие ритм по всей высоте.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "накладные планки"], ["Размер", "по вашему проёму"]] },
+  { name: "ПОРТИК", short: "Карниз и рельефные филёнки", photo: "images/std-n35.webp", description: "Профилированный карниз над проёмом и рельефные филёнки с гранёными краями.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "карниз, рельеф"], ["Размер", "по вашему проёму"]] },
+  { name: "ФРАМУГА", short: "Ажурный верх, спокойный низ", photo: "images/std-n36.webp", description: "Ажурная фрамуга с плотным узором и спокойные гладкие створки под ней.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "ажурная фрамуга"], ["Размер", "по вашему проёму"]] },
+  { name: "РИФЛЬ", short: "Тонкий рифт, узкая калитка", photo: "images/std-n37.webp", description: "Тонкий частый рифт по створкам и отдельная узкая калитка в том же рисунке.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "тонкий рифт"], ["Размер", "по вашему проёму"]] },
+  { name: "АЖУР", short: "Дуги по фрамуге, рейки", photo: "images/std-n38.webp", description: "Дуги ажурной фрамуги над вертикальными рейками створок.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "дуги, рейки"], ["Размер", "по вашему проёму"]] },
+  { name: "ХАЙТЕК ПРО", short: "Горизонтальные стальные полосы", photo: "images/vip-07.webp", description: "Ритм горизонтальных стальных полос по всему полотну и широкая фрамуга сверху. Ручки утоплены заподлицо.", specs: [["Тип", "Распашные ворота"], ["Стиль", "хайтек"], ["Отделка", "полосы, фрамуга"], ["Размер", "по вашему проёму"]] },
+  { name: "ЭЛЕГАНТ", short: "Медно-красная обвязка", photo: "images/vip-10.webp", description: "Тёмные полотна в медно-красной обвязке — контур подчёркивает геометрию и делит створки на крупные поля.", specs: [["Тип", "Распашные ворота"], ["Стиль", "современная классика"], ["Отделка", "контрастная обвязка"], ["Размер", "по вашему проёму"]] },
+  { name: "РОЯЛ", short: "Полосы и точечная перфорация", photo: "images/vip-18.webp", description: "Горизонтальные полосы по полотну и вертикальные вставки с точечной перфорацией, пропускающие свет.", specs: [["Тип", "Распашные ворота"], ["Стиль", "хайтек"], ["Отделка", "точечная перфорация"], ["Размер", "по вашему проёму"]] },
+  { name: "АК ЖОЛ", short: "Плетёный узор, светлые линии", photo: "images/vipd-10.webp", description: "Плотный плетёный узор по боковинам и фрамуге, светлые горизонтальные линии по центральным створкам.", specs: [["Тип", "Входная группа"], ["Стиль", "восточный модерн"], ["Отделка", "плетёный узор"], ["Размер", "по вашему проёму"]] },
+  { name: "АЛТЫН ЖОЛАК", short: "Ламели с золотыми полосами", photo: "images/vipd-13.webp", description: "Матовые чёрные ламели, между которыми проходят полированные золотые полосы разной ширины.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "золотые полосы"], ["Размер", "по вашему проёму"]] },
+  { name: "ШАНЫРАК", short: "Круг в центре, колонны по краям", photo: "images/std-21.webp", description: "Круглый элемент в центре створок, вертикальные рёбра и колонны по краям проёма под навесом.", specs: [["Тип", "Входная дверь"], ["Стиль", "модерн"], ["Отделка", "круглый центр"], ["Размер", "по вашему проёму"]] }
+];
+
+const VIP = [
+  { name: "БУХОРО", short: "Золочёные накладки, восточный орнамент", photo: "images/vip-01.webp", description: "Три арочные секции с плотным восточным орнаментом и золочёными розетками в центре каждой. Обрамление колоннами, верх забран резным поясом.", specs: [["Тип", "Распашные ворота"], ["Стиль", "классика с золочением"], ["Отделка", "золочёные накладки"], ["Размер", "по вашему проёму"]] },
+  { name: "ДЕСАРТ", short: "Классика с карнизом и фонарями", photo: "images/vip-02.webp", description: "Парадные ворота с профилированным карнизом, рельефными филёнками и коваными фонарями на столбах. Ручка выполнена в латуни.", specs: [["Тип", "Распашные ворота"], ["Стиль", "классика"], ["Отделка", "рельефные филёнки, латунь"], ["Размер", "по вашему проёму"]] },
+  { name: "ХАЙТЕК МАРОКАШ", short: "Марокканская решётка", photo: "images/vip-03.webp", description: "Два высоких полотна с перфорацией мелким геометрическим узором в марокканском стиле. Свет проходит сквозь рисунок, двор остаётся закрытым.", specs: [["Тип", "Распашные ворота"], ["Стиль", "хайтек"], ["Отделка", "перфорация по узору"], ["Размер", "по вашему проёму"]] },
+  { name: "ПРЕСТИЖ ХАЙТЕК", short: "Строгие филёнки, фрамуга", photo: "images/vip-04.webp", description: "Сдержанные филёнки без декора, вертикальные ручки во всю высоту полотна и решётчатая фрамуга над проёмом.", specs: [["Тип", "Распашные ворота"], ["Стиль", "хайтек"], ["Отделка", "фрамуга с решёткой"], ["Размер", "по вашему проёму"]] },
+  { name: "АРТ", short: "Резные филёнки и карниз", photo: "images/vip-05.webp", description: "Резные филёнки с накладными розетками, профилированный карниз по верху и колонны с капителями по краям проёма.", specs: [["Тип", "Распашные ворота"], ["Стиль", "классика"], ["Отделка", "резьба, накладные розетки"], ["Размер", "по вашему проёму"]] },
+  { name: "ТАШКЕНТ ХАЙТЕК", short: "Вертикальные светлые вставки", photo: "images/vip-06.webp", description: "Гладкие полотна, разделённые вертикальными светлыми вставками. Над проёмом — узкая решётчатая фрамуга в тон.", specs: [["Тип", "Распашные ворота"], ["Стиль", "хайтек"], ["Отделка", "светлые вставки"], ["Размер", "по вашему проёму"]] },
+  { name: "ИМПЕРИАЛ", short: "Металл, прутья и вставки под дерево", photo: "images/vip-08.webp", description: "Сочетание чёрного металла, частых вертикальных прутьев и тёплых вставок под дерево по краям створок и на ручках.", specs: [["Тип", "Распашные ворота"], ["Стиль", "хайтек"], ["Отделка", "вставки под дерево"], ["Размер", "по вашему проёму"]] },
+  { name: "АФСОНА", short: "Ажурная фрамуга, светлые вставки", photo: "images/vip-09.webp", description: "Ажурная фрамуга по всей ширине проёма и светлые горизонтальные вставки, разбивающие тёмные полотна на ярусы.", specs: [["Тип", "Распашные ворота"], ["Стиль", "хайтек"], ["Отделка", "ажурная фрамуга"], ["Размер", "по вашему проёму"]] },
+  { name: "ЧЕЧЕН", short: "Графичная сетка светлых линий", photo: "images/vip-11.webp", description: "Светлые линии образуют крупную сетку по тёмному полотну. По краям проёма — колонны с рельефом.", specs: [["Тип", "Распашные ворота"], ["Стиль", "современная классика"], ["Отделка", "сетка светлых линий"], ["Размер", "по вашему проёму"]] },
+  { name: "РАЙТ СТИЛ", short: "Минимализм, вертикальный рифт", photo: "images/vip-12.webp", description: "Полностью гладкое решение: вертикальный рифлёный профиль без декора и накладок, ручки-скобы в цвет полотна.", specs: [["Тип", "Распашные ворота"], ["Стиль", "минимализм"], ["Отделка", "рифлёный профиль"], ["Размер", "по вашему проёму"]] },
+  { name: "ДИАМОНД КЛАССИК", short: "Филёнки с алмазной огранкой", photo: "images/vip-13.webp", description: "Филёнки с алмазной огранкой дают глубокую тень по граням. Вертикальные ручки идут во всю высоту створки.", specs: [["Тип", "Распашные ворота"], ["Стиль", "классика"], ["Отделка", "алмазная огранка"], ["Размер", "по вашему проёму"]] },
+  { name: "ДУБАЙ", short: "Остекление и подсветка карниза", photo: "images/vip-14.webp", description: "Остеклённые секции в верхней части, подсветка по карнизу и колонны по краям проёма. Вечером ворота читаются силуэтом.", specs: [["Тип", "Распашные ворота"], ["Стиль", "премиум-классика"], ["Отделка", "остекление, подсветка"], ["Размер", "по вашему проёму"]] },
+  { name: "ЧЕЧЕН ЗОЛОТОЙ", short: "Золочение по контуру, розетки", photo: "images/vip-15.webp", description: "Золотой вариант модели: ажурные вставки с розетками и тонкий золочёный контур по всем полям створок.", specs: [["Тип", "Распашные ворота"], ["Стиль", "классика с золочением"], ["Отделка", "золочёный контур"], ["Размер", "по вашему проёму"]] },
+  { name: "ЭЛЕГАНТ ЛАЙН", short: "Тонкая золотая сетка", photo: "images/vip-16.webp", description: "Гладкое графитовое полотно, разделённое тонкими золотыми линиями в крупную клетку. Ручки вертикальные, в цвет линий.", specs: [["Тип", "Распашные ворота"], ["Стиль", "минимализм"], ["Отделка", "золотые линии"], ["Размер", "по вашему проёму"]] },
+  { name: "САМАРКАНД", short: "Арочные филёнки, лепной карниз", photo: "images/vip-17.webp", description: "Парадные ворота с арочными филёнками, лепным карнизом и колоннами. Самая декоративная модель серии.", specs: [["Тип", "Распашные ворота"], ["Стиль", "парадная классика"], ["Отделка", "лепнина, арки"], ["Размер", "по вашему проёму"]] },
+  { name: "ПРЕМИУМ КЛАССИК", short: "Филёнки и плетёная фрамуга", photo: "images/vip-19.webp", description: "Классические вытянутые филёнки и ажурная фрамуга с плетёным узором по всей ширине проёма.", specs: [["Тип", "Распашные ворота"], ["Стиль", "классика"], ["Отделка", "плетёная фрамуга"], ["Размер", "по вашему проёму"]] },
+  { name: "СУЛТАН", short: "Золочение, каллиграфия, колонны", photo: "images/vipd-01.webp", description: "Самые нарядные ворота серии: сплошное золочение по фактурному полотну, резной фриз с каллиграфией и витые колонны по краям проёма.", specs: [["Тип", "Входная группа"], ["Стиль", "парадная классика"], ["Отделка", "золочение, резьба"], ["Размер", "по вашему проёму"]] },
+  { name: "МИРАС", short: "Бронза, арки, объёмный орнамент", photo: "images/vipd-02.webp", description: "Бронзовое полотно с двумя высокими арками, объёмным растительным орнаментом и каллиграфией по верхнему фризу.", specs: [["Тип", "Входная группа"], ["Стиль", "парадная классика"], ["Отделка", "бронза, рельеф"], ["Размер", "по вашему проёму"]] },
+  { name: "МУРА", short: "Арки с розетками, рельеф", photo: "images/vipd-05.webp", description: "Две арки с крупными розетками в центре, глубокий рельеф по всему полотну и ажурный фриз сверху.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "рельеф, розетки"], ["Размер", "по вашему проёму"]] },
+  { name: "ЛАЙН ПРО", short: "Вертикальный рифт, длинные ручки", photo: "images/vipd-06.webp", description: "Вертикальный рифт по всей высоте, хромированные ручки во всю створку и узкая рифлёная фрамуга.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "рифт, хром"], ["Размер", "по вашему проёму"]] },
+  { name: "ТЕРЕК", short: "Ламели и вставки под дерево", photo: "images/vipd-07.webp", description: "Частые вертикальные ламели с тёплыми вставками под дерево по краям и на ручках.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "ламели, дерево"], ["Размер", "по вашему проёму"]] },
+  { name: "ТОРКО", short: "Ажурные панели, остекление", photo: "images/vipd-08.webp", description: "Остеклённые створки с ажурными панелями тонкого восточного узора и такой же фрамугой во всю ширину.", specs: [["Тип", "Входная группа"], ["Стиль", "восточный модерн"], ["Отделка", "ажурные панели"], ["Размер", "по вашему проёму"]] },
+  { name: "ГЕРБ", short: "Ковка с монограммой", photo: "images/vipd-09.webp", description: "Кованые ворота с монограммой в медальоне, решётчатым верхом и коваными навершиями на столбах.", specs: [["Тип", "Входная группа"], ["Стиль", "парадная классика"], ["Отделка", "ковка, монограмма"], ["Размер", "по вашему проёму"]] },
+  { name: "КУН", short: "Круг в центре, ажурные боковины", photo: "images/vipd-11.webp", description: "Крупный круглый элемент по центру, горизонтальные планки и ажурные боковины с геометрическим узором.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "круг, ажур"], ["Размер", "по вашему проёму"]] },
+  { name: "ГРАФИТ ПРО", short: "Матовые филёнки без декора", photo: "images/vipd-15.webp", description: "Матовое чёрное полотно с крупными гранёными филёнками и ажурной фрамугой. Без золота и блеска.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "матовые филёнки"], ["Размер", "по вашему проёму"]] },
+  { name: "НОКТЮРН", short: "Рельеф с подсветкой", photo: "images/vipd-20.webp", description: "Плотный кованый рельеф, арочные филёнки и встроенная подсветка по колоннам — ворота работают вечером.", specs: [["Тип", "Входная группа"], ["Стиль", "парадная классика"], ["Отделка", "рельеф, подсветка"], ["Размер", "по вашему проёму"]] },
+  { name: "ПОРТАЛ", short: "Круглое окно, колонны", photo: "images/vipd-21.webp", description: "Круглое остеклённое окно в центре, витые колонны по краям и кованые кронштейны под фрамугой.", specs: [["Тип", "Входная группа"], ["Стиль", "парадная классика"], ["Отделка", "круглое окно"], ["Размер", "по вашему проёму"]] },
+  { name: "ВЕНЕЦИЯ", short: "Арки, фонари, ажурные вставки", photo: "images/vipd-22.webp", description: "Арочные филёнки с фактурой, ажурные вставки над ними и кованые фонари по краям проёма.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "арки, фактура"], ["Размер", "по вашему проёму"]] },
+  { name: "АГАШ", short: "Ламели с деревянными вставками", photo: "images/vipd-25.webp", description: "Вертикальные ламели с накладками под дерево на ручках и по краям створок.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "ламели, дерево"], ["Размер", "по вашему проёму"]] },
+  { name: "РИТМ", short: "Рифлёные блоки в шахматном порядке", photo: "images/vipd-26.webp", description: "Рифлёные блоки чередуются с гладкими в шахматном порядке, ручки-скобы во всю высоту.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "рифлёные блоки"], ["Размер", "по вашему проёму"]] },
+  { name: "СТРУНА", short: "Тонкий рифт и стекло", photo: "images/vipd-27.webp", description: "Частый тонкий рифт по створкам, узкие остеклённые боковины и длинные хромированные ручки.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "тонкий рифт"], ["Размер", "по вашему проёму"]] },
+  { name: "ДИАГОНАЛЬ", short: "Перекрестье по полотну", photo: "images/std-n22.webp", description: "Диагональные накладки образуют перекрестье на каждой створке. Простой и крепкий рисунок.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "диагонали"], ["Размер", "по вашему проёму"]] },
+  { name: "ФИЛЕНКА", short: "Классические поля, ажурный верх", photo: "images/std-n24.webp", description: "Классические прямоугольные поля в три ряда и ажурная фрамуга с дугами.", specs: [["Тип", "Входная группа"], ["Стиль", "классика"], ["Отделка", "филёнки, ажур"], ["Размер", "по вашему проёму"]] },
+  { name: "САНДАЛ", short: "Тёмный металл, вставки под дерево", photo: "images/std-n25.webp", description: "Тёмное полотно с тёплыми вставками под дерево по центру створок.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "вставки под дерево"], ["Размер", "по вашему проёму"]] },
+  { name: "ВЕРТИКАЛЬ", short: "Плотный вертикальный рифт", photo: "images/std-n27.webp", description: "Плотный вертикальный рифт по всей высоте створок и длинные ручки в тон.", specs: [["Тип", "Входная группа"], ["Стиль", "минимализм"], ["Отделка", "плотный рифт"], ["Размер", "по вашему проёму"]] },
+  { name: "МОЗАИКА", short: "Резной узор и дерево", photo: "images/std-n29.webp", description: "Резные панели с восточным узором по краям и тёплая деревянная вставка по центру.", specs: [["Тип", "Входная группа"], ["Стиль", "восточный модерн"], ["Отделка", "резной узор"], ["Размер", "по вашему проёму"]] },
+  { name: "ЛИНИЯ", short: "Тонкие горизонтали по стеклу", photo: "images/std-n39.webp", description: "Тонкие горизонтальные линии по остеклённым створкам и лёгкая ажурная фрамуга.", specs: [["Тип", "Входная группа"], ["Стиль", "модерн"], ["Отделка", "линии по стеклу"], ["Размер", "по вашему проёму"]] }
+];
+
+class Component extends DCLogic {
+  state = { cat: null, active: null };
+
+  get cat() {
+    if (this.state.cat) return this.state.cat;
+    if (this.props.defaultCategory === "VIP") return "vip";
+    if (this.props.defaultCategory === "Эконом") return "eco";
+    if (this.props.defaultCategory === "Калитки") return "kal";
+    return "std";
+  }
+
+  get list() {
+    return this.cat === "vip" ? VIP
+      : this.cat === "eco" ? ECONOM
+      : this.cat === "kal" ? KALITKA
+      : STANDARD;
+  }
+
+  build() {
+    const cat = this.cat;
+    const badge = cat === "vip" ? "VIP-серия" : cat === "eco" ? "Эконом"
+      : cat === "kal" ? "Калитка" : "Классика";
+    const badgeLong = cat === "vip" ? "VIP-серия · под заказ"
+      : cat === "eco" ? "Эконом · базовая комплектация"
+      : cat === "kal" ? "Калитка · отдельный вход"
+      : "Классика · со склада материалов";
+    return this.list.map((d, i) => ({
+      slot: cat + "-" + i,
+      photo: d.photo || "",
+      name: d.name,
+      short: d.short,
+      placeholder: "Фото двери",
+      badge: badge,
+      badgeBg: cat === "vip" ? "rgba(193,151,91,0.92)" : "rgba(12,12,13,0.72)",
+      badgeColor: cat === "vip" ? "#0C0C0D" : "#C9C5BD",
+      description: d.description,
+      specs: d.specs.map(([k, v]) => ({ k: k, v: v })),
+      open: () => this.setState({
+        active: {
+          slot: cat + "-" + i,
+      photo: d.photo || "",
+          name: d.name,
+          badge: badgeLong,
+          placeholder: "Фото двери",
+          description: d.description,
+          specs: d.specs.map(([k, v]) => ({ k: k, v: v }))
+        }
+      })
+    }));
+  }
+
+  tab(on) {
+    return "background:none;border:none;border-bottom:2px solid " + (on ? "#C1975B" : "transparent") +
+      ";color:" + (on ? "#F1EEE8" : "#7C7A75") +
+      ";font-family:Unbounded,sans-serif;font-weight:300;font-size:17px;letter-spacing:0.01em;padding:14px 22px;cursor:pointer;transition:all 350ms;display:flex;align-items:baseline;gap:8px;white-space:nowrap";
+  }
+
+  componentDidMount() {
+    this._io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); this._io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    this._scan = () => document.querySelectorAll("[data-reveal]:not(.is-in)").forEach((n) => this._io.observe(n));
+    this._scan();
+    this._t = setInterval(this._scan, 700);
+    this._key = (e) => { if (e.key === "Escape") this.setState({ active: null }); };
+    document.addEventListener("keydown", this._key);
+  }
+
+  componentDidUpdate() { if (this._scan) this._scan(); }
+
+  componentWillUnmount() {
+    if (this._io) this._io.disconnect();
+    clearInterval(this._t);
+    document.removeEventListener("keydown", this._key);
+  }
+
+  renderVals() {
+    const cat = this.cat;
+    const doors = this.build();
+    return {
+      doors: doors,
+      isEmpty: doors.length === 0,
+      active: this.state.active,
+      nKal: KALITKA.length,
+      nEcon: ECONOM.length,
+      nStd: STANDARD.length,
+      nVip: VIP.length,
+      nAll: KALITKA.length + ECONOM.length + STANDARD.length + VIP.length,
+      tabEconomStyle: this.tab(cat === "eco"),
+      tabKalitkaStyle: this.tab(cat === "kal"),
+      tabStandardStyle: this.tab(cat === "std"),
+      tabVipStyle: this.tab(cat === "vip"),
+      selectEconom: () => this.setState({ cat: "eco" }),
+      selectKalitka: () => this.setState({ cat: "kal" }),
+      selectStandard: () => this.setState({ cat: "std" }),
+      selectVip: () => this.setState({ cat: "vip" }),
+      close: () => this.setState({ active: null }),
+      stop: (e) => e.stopPropagation()
+    };
+  }
+}
+
+</script>
+</body>
+</html>
